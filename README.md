@@ -1,225 +1,191 @@
 # BreachPing ✱
 
-> **Privacy-First Identity Habit Reconnaissance & Flagsmith A/B Experimentation Platform**
+**A privacy-first security-habit check that runs a real A/B test with Flagsmith Experimentation.**
 
-BreachPing is a modern web application designed to evaluate user security habits, calculate credential exposure risk, and drive Two-Factor Authentication (2FA) adoption using data-driven multivariate copy experimentation powered by **Flagsmith**.
+> **Question we test:** which security message makes people more likely to start enabling 2FA?
 
-Built with **React**, **TypeScript**, **Vite**, **Framer Motion**, and **Flagsmith Cloud**, BreachPing features an editorial minimalist aesthetic, a 3D depth dock card carousel, and a live statistical metrics dashboard.
+- 🌐 **Live demo:** https://breach-ping.vercel.app/
+- 🎥 **Demo video:** _add link_
+- 🏆 **Built for:** Toggle Wars, the Flagsmith Experimentation Hackathon (WeMakeDevs), **Track 01: Test Something Real**
 
----
-
-## ✦ Core Philosophy: Privacy by Architectural Inability
-
-Most security platforms ask users to input passwords or emails to verify leaks. **BreachPing takes the opposite approach:**
-
-- **Zero Passwords:** No password input fields, hash dictionaries, or credential databases exist anywhere in the codebase.
-- **Zero Emails:** No emails, phone numbers, or personally identifiable information (PII) are ever requested or stored.
-- **Client-Side Identity:** On first visit, a stable cryptographic identifier is generated and saved in `localStorage` as `breachping_uid` (e.g., `bp_...`). All habit scoring is computed locally.
-- **Anonymous Telemetry:** Flagsmith experiment events track variant exposures and conversion clicks strictly by anonymous session UID.
+BreachPing is a demo. It never asks for passwords, emails or any personal data, and it does not check real breaches. The "Security Score" is computed locally from three yes/no answers.
 
 ---
 
-## ✦ Key Screens & User Journey
+## The experiment
 
-The application operates without an external routing library, using responsive React state to provide a fluid user journey:
+**Hypothesis:** Showing `action_benefit` instead of the neutral `control` message will increase the rate of `twofa_started` by at least 20% within 3 days.
 
-```
-[ Landing Screen ] ──> [ 3D Depth Dock Quiz ] ──> [ Result Scorecard ] ──> [ Thank-You Receipt ]
-         │                       │                         │
-         └───────────────────────┴─────────────────────────┴───> [ Live Nav Modules ]
-                                                                 ├── How it works
-                                                                 ├── Habits
-                                                                 ├── Privacy
-                                                                 └── Exposure ● (Dashboard)
-```
+| Variation | Message style | Traffic |
+|---|---|---|
+| `control` | Neutral baseline advisory | 34% |
+| `risk_warning` | High-urgency, loss-aversion advisory | 33% |
+| `action_benefit` | Benefit of enabling 2FA | 33% |
 
-### 1. Landing Screen (Editorial Desktop Aesthetic)
-- **Window Chrome Frame:** Complete with browser address bar (`• breachping.io/audit`), title bar, and system window controls (`— □ ✕`).
-- **Notification Ribbon:** Highlights active status and zero-password guarantees.
-- **Editorial Headline:** Features organic text wobble animations and a coral strikethrough over messy habits:
-  > **Exposed ~~um,~~ messy. Guarded polished.**
-- **Tactile Grid Preview (FIG. 1):** Blueprint graph-paper grid card featuring animated audio waveform pulses (`Auditing Habit Radar 00:07 •`) and realistic 3D mechanical keyboard keycaps (`Ctrl` + `Win`).
-- **Username Input:** Anonymous nickname entry with a one-click `Start Audit ↗` pill button.
-
-### 2. Quiz Screen (3D Depth Dock Carousel)
-- **3D Perspective Stage:** Powered by **Framer Motion** (`perspective: 1400px`, `transformStyle: 'preserve-3d'`).
-- **Receding Stack Physics:** The 3 security questions are stacked like Polaroid cards in 3D depth along the X and Z axes with subtle negative rotation (`rotateY: -12deg`).
-- **Dynamic Progression:** Answering **Yes** or **No** on the foreground card transitions it out with spring physics while the next question glides forward from the background stack.
-- **The 3 Habit Vectors:**
-  1. `FIG. 1` — **Password Reuse:** Cross-account vulnerability when a single service leaks.
-  2. `FIG. 2` — **Two-Factor Hardening:** Multi-factor authentication stopping credential stuffing.
-  3. `FIG. 3` — **Breach Notifications:** Active dark web leak monitoring and fast revocation.
-
-### 3. Result Screen (Scorecard & A/B Copy Experiment)
-- **Security Scorecard:** Computes an instant habit score out of 100 with qualitative risk ratings (*Moderate Resilience*, *Action Recommended*, or *Elevated Exposure Risk*).
-- **Flagsmith Experiment Card (`<AlertMessage />`):** Evaluates the `alert_message` feature flag for the identified `breachping_uid` and renders the assigned copy variant:
-  - `control`: Neutral baseline advisory.
-  - `risk_warning`: High-urgency breach risk advisory.
-  - `action_benefit`: Statistically proven winner copy (+60.8% lift).
-- **Single Conversion Button:** `Enable 2FA ↗` triggers the conversion metric.
-
-### 4. Thank-You Screen
-- Confirms 2FA activation preference.
-- Summarizes the session UID and receipt status showing `twofa_started` tracked and flushed to Flagsmith.
-
----
-
-## ✦ Interactive Navigation & Live Dashboard
-
-The top navigation links provide instant access to in-depth project documentation and live data:
-
-| Menu Item | Purpose & Details |
+| Item | Value |
 |---|---|
-| **How it works** | Explains the 4-stage evaluation pipeline, exposure triggering, and scoring formulas. |
-| **Habits** | Explains the threat models behind password reuse, 2FA hardening, and leak radar. |
-| **Privacy** | Details client-side UUID generation and the zero-credentials manifesto. |
-| **Exposure ●** | **Live Flagsmith Event Dashboard** displaying live Bayesian experiment results. |
-| **Questions** | Jumps directly into the 3D Depth Dock quiz cards. |
-| **`breachping ✱`** | Returns to the home landing screen. |
+| Flag | `alert_message` (multivariate, every variation has a key) |
+| Primary metric | `twofa_started` (occurrence, higher is better) |
+| Success action | Clicking **Enable 2FA** on the result screen |
+| Rollout | 100% of identities |
+| Experiment | `Alert Message Copy Test` (Flagsmith Cloud, Development environment) |
 
-### Live Flagsmith Experiment Dashboard (`Exposure ●`)
-Directly integrates data from Flagsmith Experiment **691** (`Alert Message Copy Test`):
-- **Prioritized Winner Banner:** Confirms `action_benefit` as the winner with **98% probability** and **+60.8% lift** over control.
-- **Bento Stat Grid:**
-  - `Users Enrolled`: **1,502+** unique simulated identities.
-  - `Winning Variation`: `action_benefit`.
-  - `Chance to be Best`: **98%** Bayesian certainty.
-  - `Lift vs Control`: **+60.8%** conversion rate increase.
-- **Variant Performance Breakdown:** Visual progress meters and conversion stats comparing `action_benefit` (~13.9%), `control` (~8.6%), and `risk_warning` (~8.7%).
-- **Live Sync Button:** Fetches real-time warehouse data via a local Vite proxy (`/api/experiment-results`).
+Only the message text differs between variations. Everything else on the page is identical, so any difference in conversions is attributable to the message.
 
 ---
 
-## ✦ Flagsmith Experimentation Architecture
+## Results (please read the honesty note)
 
-### Experiment Specification
-- **Project:** `BreachPIng`
-- **Environment:** `Development`
-- **Multivariate Flag:** `alert_message` (Default: `control`)
-  - Variant `risk_warning`
-  - Variant `action_benefit`
-- **Conversion Metric:** `twofa_started` (Aggregation: `occurrence`, Direction: `up`)
-- **Experiment:** `Alert Message Copy Test`
-- **Rollout Allocation:** 100% of identities split ~34% (`control`), 33% (`action_benefit`), and 33% (`risk_warning`).
+At the last refresh (Nov 27, 2026): **1,505 users enrolled**, `action_benefit` leading with **> 99% win probability** and **about +42% lift** over control. Lift is an estimate that moves as data is refreshed, and its credible interval is wide.
 
-### SDK Integration Lifecycle
-1. **Client SDK:** `@flagsmith/flagsmith` (v12.6.0+) initialized with `enableEvents: true` and `preventFetch: true` (ensuring flags are never fetched prematurely at app launch).
-2. **Identification:** `flagsmith.identify(userId)` is executed inside the Result screen before reading `getExperimentFlag('alert_message')`.
-3. **Exposure Tracking:** Flagsmith emits `$flag_exposure` recording which variation the user was enrolled in.
-4. **Conversion Tracking:** Clicking "Enable 2FA" executes:
-   ```typescript
-   try {
-     trackTwoFaStarted(); // flagsmith.trackEvent('twofa_started')
-     await flagsmith.flushEvents();
-   } finally {
-     setScreen('thank-you');
-   }
-   ```
-5. **Server SDK & Simulation:** `@flagsmith/nodejs` (v9.5.0) evaluates local identities in `scripts/simulate.ts` using the server-side key (`SIMULATE_SERVER_KEY`).
+> ⚠️ **Most of this data is simulated.** `npm run simulate` sends 1,500 fake users (`sim_0001` to `sim_1500`) with conversion rates that **I set in advance** (about 8% control, 7% risk_warning, 13% action_benefit).
+> That proves the whole pipeline works (exposures, events, analysis, rollout). It does **not** prove the message changes real human behaviour.
+> A small number of real visitors (IDs starting with `bp_`) are mixed in from the deployed site.
+
+Simulated run output:
+
+| Variation | Users | Conversions | Rate |
+|---|---|---|---|
+| `control` | 532 | 46 | 8.65% |
+| `risk_warning` | 480 | 42 | 8.75% |
+| `action_benefit` | 488 | 67 | 13.73% |
 
 ---
 
-## ✦ Design System & Typography
+## How it works
 
-- **Color Palette:**
-  - **Canvas Canvas:** `#eceae3` (Warm editorial stone/paper)
-  - **Window Container:** `#f5f4ef` (Crisp off-white)
-  - **Cards & Panels:** `#ffffff` (Pure paper)
-  - **Primary Ink:** `#121212` (Solid charcoal obsidian)
-  - **Muted Metadata:** `#6e6d68` / `#9c9a94`
-  - **Accent Highlight:** `#ff4d2e` (Vibrant electric coral)
-  - **Success Green:** `#15803d` / `#16a34a`
-- **Typography:**
-  - **Display:** *Plus Jakarta Sans* (Weight 400 to 800)
-  - **Monospace:** *Space Mono* (Upper-cased tracking for metadata tags, figures, and keys)
-- **Micro-Interactions & Text Wobbleee:**
-  - Clean component hover states (`translateY(-2px)` with shadow lift).
-  - Playful, jelly-like text wobble animations (`@keyframes textWobbleee`) on display words, strikethrough phrases, brand logos, and metric values.
+1. On first visit the app creates a random anonymous ID and stores it in `localStorage` as `breachping_uid` (e.g. `bp_...`).
+2. On the **Result screen**, the app calls `flagsmith.identify(userId)` and then `getExperimentFlag('alert_message')`. Flagsmith assigns a variation and records an **exposure**.
+3. The matching message is shown in the `AlertMessage` component.
+4. Clicking **Enable 2FA** calls `trackEvent('twofa_started')` and flushes events right away, so the conversion isn't lost when the screen changes.
+5. Flagsmith joins exposures and conversions per identity and reports lift, credible interval and win probability.
+
+Rules the code follows (the usual causes of silent failures):
+- The user is **identified before** the flag is read.
+- The flag is read **where the user actually sees it** (the result screen), not at app start.
+- The event name matches the metric **exactly** (case-sensitive).
+- Every variation has a **key**.
+- Events are **flushed** after the conversion and on page unload.
+
+```ts
+try {
+  trackTwoFaStarted();            // flagsmith.trackEvent('twofa_started')
+  await flagsmith.flushEvents();
+} finally {
+  setScreen('thank-you');         // never trap the user if the flush fails
+}
+```
 
 ---
 
-## ✦ Getting Started
+## User journey
 
-### Prerequisites
-- **Node.js:** v18.0.0 or higher (v22 recommended)
-- **npm:** v9.0.0 or higher
+```
+Landing  ->  Quiz (3 questions)  ->  Result + A/B message  ->  Thank-you
+                                          |
+             Top nav: How it works · Habits · Privacy · Exposure (dashboard)
+```
 
-### Installation
+1. **Landing:** pick an anonymous nickname and start the audit.
+2. **Quiz:** a 3D card stack with three habit questions (password reuse, two-factor, breach notifications).
+3. **Result:** a score out of 100 with a risk rating, plus the **experiment message** and the single **Enable 2FA** button.
+4. **Thank-you:** confirms the conversion was tracked and flushed.
+5. **Exposure dashboard:** a view of the experiment results (win probability, lift, enrolled users, per-variation conversion).
+
+---
+
+## Privacy by design
+
+- **No passwords, no emails, no PII** are requested or stored anywhere in the code.
+- Scoring happens **locally in the browser**.
+- Flagsmith only receives the anonymous ID, the variation shown and the `twofa_started` event.
+
+---
+
+## Tech stack
+
+React · TypeScript · Vite · Framer Motion · `@flagsmith/flagsmith` (browser) · `@flagsmith/nodejs` (simulation script) · Flagsmith Cloud · Vercel
+
+---
+
+## Run it locally
+
+**Prerequisites:** Node.js 18+ and npm.
+
 ```bash
-# Clone or navigate to the project directory
-cd /home/aravind/Project
-
-# Install dependencies
+git clone https://github.com/AravindJ7/BreachPing.git
+cd BreachPing
 npm install
 ```
 
-### Environment Configuration
-The `.env` file holds the client and server environment keys (already excluded via `.gitignore`):
+Create a `.env` file (it is git-ignored, never commit it):
+
 ```env
-VITE_FLAGSMITH_KEY=your_client_environment_key
+VITE_FLAGSMITH_KEY=your_client_side_environment_key
 VITE_FLAGSMITH_EXPERIMENT_KEY=alert_message
-SIMULATE_SERVER_KEY=your_server_environment_key
+# Only needed for the simulation script and the local dashboard proxy:
+SIMULATE_SERVER_KEY=your_server_side_environment_key
 ```
 
-### Development Server
 ```bash
-npm run dev
+npm run dev        # http://localhost:5173
+npm run build      # type-check + production build
+npm run simulate   # send 1,500 simulated users to the live experiment
 ```
-Starts Vite at [http://localhost:5173](http://localhost:5173). The dev server includes built-in middleware proxying live Flagsmith API results to `/api/experiment-results`.
 
-### Run Test Simulation
-```bash
-npm run simulate
-```
-Runs `scripts/simulate.ts` using `@flagsmith/nodejs`, simulating 1,500 identities (`sim_0001` to `sim_1500`) against the live experiment and sending buffered events to the Flagsmith warehouse.
-
-### Production Build & Typecheck
-```bash
-npm run build
-```
-Executes `tsc -b` and builds optimized static assets to `dist/`.
+> 🔒 The **client-side** key is designed to be public. The **server-side** key and any admin API key must **never** be committed or placed in a `VITE_` variable, because those are bundled into the browser code.
 
 ---
 
-## ✦ Project Directory Structure
+## Setting up the same experiment yourself
+
+1. Create a Flagsmith Cloud project and enable the **Warehouse** (Environment Settings, then Warehouse). The first event can take up to a few hours to process.
+2. Create a multivariate flag `alert_message` with variations `risk_warning` and `action_benefit` (each with a key). `control` is the flag's default value.
+3. Create the metric `twofa_started` (occurrence, higher is better).
+4. Create the experiment with a 34/33/33 split and start it.
+5. Run the app, click through to **Enable 2FA**, and refresh the experiment results.
+
+Flagsmith docs: https://docs.flagsmith.com/experimentation
+
+---
+
+## Project structure
 
 ```text
-├── .env                              # Environment variables (Flagsmith keys)
-├── .gitignore                        # Git exclusion rules
-├── flagsmith.json                    # Flagsmith CLI project binding
-├── index.html                        # HTML entry point with Google Fonts
-├── package.json                      # Dependencies & npm scripts
-├── tsconfig.json                     # Root TypeScript configuration
-├── tsconfig.app.json                 # Application strict TS rules
-├── tsconfig.node.json                # Vite / Node strict TS rules
-├── vite.config.ts                    # Vite bundler & experiment API middleware
-│
+├── index.html
+├── package.json
+├── vite.config.ts            # Vite config (+ dev-only results proxy)
+├── flagsmith.json            # Flagsmith CLI project binding
 ├── scripts/
-│   └── simulate.ts                   # Bulk user simulation (1,500 users via @flagsmith/nodejs)
-│
+│   └── simulate.ts           # Simulates 1,500 users via @flagsmith/nodejs
 └── src/
-    ├── main.tsx                      # React root rendering
-    ├── App.tsx                       # Main application state & screen transitions
-    ├── index.css                     # Global styles, editorial layout, 3D dock, wobbleee keyframes
-    ├── vite-env.d.ts                 # Vite environment type declarations
-    │
+    ├── main.tsx
+    ├── App.tsx               # Screen state and transitions, conversion handler
+    ├── index.css
     ├── components/
-    │   ├── AlertMessage.tsx          # Dynamic security advisory component
-    │   ├── ExposureDashboard.tsx     # Live Flagsmith metrics Bento dashboard
-    │   ├── HowItWorksView.tsx        # Pipeline and evaluation metrics documentation
-    │   ├── HabitsView.tsx            # Threat vector breakdown view
-    │   └── PrivacyView.tsx           # Zero-credentials privacy manifesto
-    │
+    │   ├── AlertMessage.tsx      # Renders the assigned message variation
+    │   ├── ExposureDashboard.tsx # Experiment results view
+    │   ├── HowItWorksView.tsx
+    │   ├── HabitsView.tsx
+    │   └── PrivacyView.tsx
     └── lib/
-        ├── flagsmith.ts              # Browser Flagsmith SDK initialization & event tracking
-        └── userId.ts                 # Cryptographic anonymous session UID (localStorage)
+        ├── flagsmith.ts      # Browser SDK init, variation copy, event tracking
+        └── userId.ts         # Anonymous ID in localStorage
 ```
 
 ---
 
-## ✦ License & Credits
+## Limitations and next steps
 
-- **Author:** Aravind & BreachPing Team
-- **Feature Flagging & Experimentation:** [Flagsmith Cloud](https://flagsmith.com)
-- **Live Experiment Dashboard:** [Flagsmith Experiments Console](https://app.flagsmith.com)
+- Results are dominated by simulated traffic, so a real-world test needs real visitors and a longer run.
+- The **Live Sync** results proxy runs in the local dev server only. The deployed site shows a snapshot of the results.
+- Conversion here means _starting_ 2FA, not completing it. A follow-up experiment could measure completed setup.
+- The `action_benefit` copy contains a strong statistic used as **test copy**, not a verified claim.
+
+---
+
+## License and credits
+
+- **Author:** Aravind
+- **Experimentation platform:** [Flagsmith](https://flagsmith.com)
 - **License:** MIT
