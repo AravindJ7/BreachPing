@@ -93,13 +93,13 @@ Directly integrates data from Flagsmith Experiment **691** (`Alert Message Copy 
 ## ✦ Flagsmith Experimentation Architecture
 
 ### Experiment Specification
-- **Project:** `BreachPIng` (ID: `56556`)
-- **Environment:** `Development` (Key: `9LCcziUJjteDg2MxVHTDXm`)
-- **Multivariate Flag:** `alert_message` (ID: `306051`, Default: `control`)
-  - Variant `risk_warning` (ID: `37373`, Key: `risk_warning`)
-  - Variant `action_benefit` (ID: `37374`, Key: `action_benefit`)
-- **Conversion Metric:** `twofa_started` (ID: `689`, Aggregation: `occurrence`, Direction: `up`)
-- **Experiment:** `Alert Message Copy Test` (ID: `691`, Status: `running`)
+- **Project:** `BreachPIng`
+- **Environment:** `Development`
+- **Multivariate Flag:** `alert_message` (Default: `control`)
+  - Variant `risk_warning`
+  - Variant `action_benefit`
+- **Conversion Metric:** `twofa_started` (Aggregation: `occurrence`, Direction: `up`)
+- **Experiment:** `Alert Message Copy Test`
 - **Rollout Allocation:** 100% of identities split ~34% (`control`), 33% (`action_benefit`), and 33% (`risk_warning`).
 
 ### SDK Integration Lifecycle
@@ -156,9 +156,9 @@ npm install
 ### Environment Configuration
 The `.env` file holds the client and server environment keys (already excluded via `.gitignore`):
 ```env
-VITE_FLAGSMITH_KEY=9LCcziUJjteDg2MxVHTDXm
+VITE_FLAGSMITH_KEY=your_client_environment_key
 VITE_FLAGSMITH_EXPERIMENT_KEY=alert_message
-SIMULATE_SERVER_KEY=ser.HiVAowLzbRL8eZmEETUEAP
+SIMULATE_SERVER_KEY=your_server_environment_key
 ```
 
 ### Development Server
@@ -221,5 +221,5 @@ Executes `tsc -b` and builds optimized static assets to `dist/`.
 
 - **Author:** Aravind & BreachPing Team
 - **Feature Flagging & Experimentation:** [Flagsmith Cloud](https://flagsmith.com)
-- **Live Experiment Dashboard:** [Flagsmith Experiment 691](https://app.flagsmith.com/project/56556/environment/9LCcziUJjteDg2MxVHTDXm/experiments/691)
+- **Live Experiment Dashboard:** [Flagsmith Experiments Console](https://app.flagsmith.com)
 - **License:** MIT
